@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Through the Lens of Mafia Grandes</title>
-    <!-- Preload first visible gallery images to speed up initial paint -->
-    <link rel="preload" as="image" href="Images/set1/_MG_3321.jpg" />
-    <link rel="preload" as="image" href="Images/set1/_MG_3357.jpg" />
+    <!-- Optimized: Removed image preloads; reveal on scroll handles perceived performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Serif+Pro:wght@300;400&display=swap" rel="stylesheet">
@@ -79,23 +77,73 @@
             0%, 100% { transform: rotate(0deg); }
             50% { transform: rotate(2deg); }
         }
-        /* Gallery filter UI */
-        .filter-chip { cursor: pointer; user-select: none; }
-        .filter-chip { transition: background-color 0.25s ease, transform 0.2s ease; }
-        .filter-chip:hover { transform: translateY(-1px); }
-        .filter-chip.active { background-color: rgba(212,163,115,0.25); color: #5a3921; }
-        .filter-chip:focus { outline: none; box-shadow: 0 0 0 2px rgba(212,163,115,0.35); }
+        /* Vintage gallery aesthetic (snappier transitions) */
+        .gallery-vintage .gallery-item {
+            position: relative;
+            border: 1px solid rgba(90,57,33,0.12);
+            background: linear-gradient(180deg, rgba(250,229,211,0.32), rgba(253,242,233,0.18));
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        .gallery-vintage .gallery-item::after {
+            content: "";
+            position: absolute; inset: 0; pointer-events: none;
+            box-shadow: inset 0 0 140px rgba(0,0,0,0.08);
+        }
+        .gallery-vintage .gallery-item img {
+            filter: sepia(12%) contrast(1.03) saturate(0.94);
+            transition: transform 140ms ease, filter 140ms ease !important;
+            transform: none !important;
+            will-change: transform, opacity;
+        }
+        .gallery-vintage .gallery-item:hover img {
+            filter: sepia(10%) contrast(1.05) saturate(0.96);
+            transform: scale(1.02) !important;
+        }
+        .gallery-vintage .gallery-item > div:nth-child(2) {
+            transition: opacity 150ms ease !important;
+            pointer-events: none !important;
+        }
+
+        /* Gallery images: indicate zoom interaction */
+        .gallery-item img { cursor: zoom-in; }
+
+        /* Lightbox aesthetics and animation */
+        #lightbox .lightbox-content {
+            transform: scale(0.98);
+            opacity: 0;
+            transition: transform 160ms ease-out, opacity 160ms ease-out;
+        }
+        #lightbox:not(.hidden) .lightbox-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        #lightbox .nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(253,242,233,0.92);
+            color: #5a3921;
+            border: 1px solid rgba(212,163,115,0.35);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+            width: 40px; height: 40px; border-radius: 9999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 150ms ease, transform 150ms ease;
+        }
+        #lightbox .nav-btn:hover { background: rgba(250,229,211,1); transform: translateY(-50%) scale(1.05); }
+        #lightbox .caption-overlay {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,0.7));
+            color: #fff; padding: 10px 16px; font-size: 0.95rem;
+        }
 
         /* Gallery card hover and show/hide animations */
-        .gallery-card { transition: transform 0.4s ease, box-shadow 0.4s ease, opacity 0.3s ease; }
-        .gallery-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.15); }
+        .gallery-card { transition: transform 0.24s ease, box-shadow 0.24s ease, opacity 0.18s ease; }
+        .gallery-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,0.14); }
         .gallery-item {
-            transition: opacity 220ms ease, transform 220ms ease;
-            /* Defer rendering for offscreen gallery items for faster initial load */
-            content-visibility: auto;
-            contain-intrinsic-size: 320px 320px;
+            transition: none;
+            opacity: 1;
+            transform: none;
         }
         .gallery-hidden { opacity: 0; pointer-events: none; transform: scale(0.98); }
+        .gallery-item:hover img { transform: scale(1.02) !important; }
         /* Enhanced services card design */
         .services-card { position: relative; transition: transform 0.4s ease, box-shadow 0.4s ease; }
         .services-card:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(212,163,115,0.25); }
@@ -273,7 +321,7 @@
                         <i data-feather="calendar" class="w-5 h-5 sm:w-6 sm:h-6 text-[#d4a373] wiggle"></i>
                     </div>
                     <h3 class="font-['Playfair_Display'] text-lg sm:text-xl font-bold mb-2 text-center ">Dates of Availability *</h3>
-                    <p class="text-sm mb-4 text-center md:text-left">Include backup dates.</p>
+                    <p class="text-sm mb-4 text-center">Include backup dates.</p>
                     <div class="flex flex-wrap gap-1.5 sm:gap-2 text-sm justify-center md:justify-start badge-pop-stagger">
                         <span class="px-3 py-1 rounded-full bg-[#d4a373]/20 text-[#5a3921] badge-pop">Weekdays</span>
                         <span class="px-3 py-1 rounded-full bg-[#d4a373]/20 text-[#5a3921] badge-pop">Weekends</span>
@@ -288,7 +336,7 @@
                     </div>
                     <h3 class="font-['Playfair_Display'] text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-center">Preferred Time *</h3>
                     <div class="mt-4">
-                        <p class="font-semibold mb-2 text-sm text-center md:text-left">Preferred Time of Day</p>
+                        <p class="font-semibold mb-2 text-sm text-center">Preferred Time of Day</p>
                         <div class="flex flex-wrap gap-1.5 sm:gap-2 text-sm justify-center md:justify-start badge-pop-stagger">
                             <span class="px-3 py-1 rounded-full bg-[#d4a373]/20 text-[#5a3921] badge-pop">Morning</span>
                             <span class="px-3 py-1 rounded-full bg-[#d4a373]/20 text-[#5a3921] badge-pop">Midday</span>
@@ -308,9 +356,9 @@
     </section>
 
     <!-- Gallery Section -->
-    <section id="gallery" class="py-12 px-4 md:px-0 bg-white">
+    <section id="gallery" class="py-12 px-4 md:px-0 bg-white gallery-vintage">
         <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-10" data-aos="">
+            <div class="text-center mb-2" data-aos="">
                 <h2 class="font-['Playfair_Display'] text-3xl md:text-5xl font-bold">
                     Kaylee's Shoot: May 26th
                 </h2>
@@ -318,16 +366,12 @@
                     Capturing moments of awareness and beauty in our journey.
                 </p>
             </div>
-            <!-- Filter Bar -->
-            <div class="gallery-filter flex flex-wrap justify-center gap-2 md:gap-3 mb-6 md:mb-8" data-aos="">
-                <button class="filter-chip active" data-filter="set1" aria-pressed="true">Set 1</button>
-                <button class="filter-chip" data-filter="set2" aria-pressed="false">Set 2</button>
-                <button class="filter-chip" data-filter="set3" aria-pressed="false">Set 3</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Continuous scroll — explore all images below -->
+            <p class="text-center text-sm text-[#7b4f28]/80 mb-6" data-aos="">Scroll and click to explore the full series — no categories, just moments.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="">
-                    <img src="Images/set1/_MG_3321.jpg" alt="Set 1 - Sunlit" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="eager" decoding="async" fetchpriority="high">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                    <img src="Images/set1/_MG_3321.jpg" alt="Set 1 - Sunlit" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Sunlit</h3>
                             <p class="text-sm">Empowerment Series</p>
@@ -335,71 +379,113 @@
                     </div>
                 </div>
                 <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="" data-aos-delay="100">
-                    <img src="Images/set2/_MG_3421.jpg" alt="Set 2 - Collages" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="eager" decoding="async" fetchpriority="high">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                    <img src="Images/set1/_MG_3300.jpg" alt="Set 2 - Collages" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Collages</h3>
                             <p class="text-sm">Awareness Collection</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="" data-aos-delay="200">
-                    <img src="Images/set3/IMG_1522.JPG" alt="Set 3 - Together" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="eager" decoding="async" fetchpriority="high">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set1/_MG_3303.jpg" alt="Set 3 - Together" width="1200" height="800" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Cutouts</h3>
                             <p class="text-sm">Body Positivity</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="">
-                    <img src="Images/set1/_MG_3357.jpg" alt="Set 1 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1">
+                    <img src="Images/set1/_MG_3357.jpg" alt="Set 1 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Moments</h3>
                             <p class="text-sm">Real Stories</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="" data-aos-delay="100">
-                    <img src="Images/set2/_MG_3435.jpg" alt="Set 2 - Strength" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2">
+                    <img src="Images/set1/_MG_3329.jpg" alt="Set 2 - Strength" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Strength</h3>
                             <p class="text-sm">Journey Series</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="" data-aos-delay="200">
-                    <img src="Images/set3/IMG_1532.JPG" alt="Set 3 - Moments" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set1/_MG_3307.jpg" alt="Set 3 - Moments" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Together</h3>
                             <p class="text-sm">Community</p>
                         </div>
                     </div>
                 </div>
-                <!-- Set 3 additional items to total 6 -->
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="" data-aos-delay="0">
-                    <img src="Images/set3/IMG_1320.JPG" alt="Set 3 - Nature" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+               
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set1/_MG_3324.jpg" alt="Set 3 - Nature" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Nature</h3>
                             <p class="text-sm">Outdoors</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="fade-up" data-aos-delay="100">
-                    <img src="Images/set3/IMG_1477.JPG" alt="Set 3 - Mood" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set1/_MG_3341.jpg" alt="Set 3 - Mood" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Mood</h3>
                             <p class="text-sm">Atmosphere</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="fade-up" data-aos-delay="200">
-                    <img src="Images/set3/IMG_1519.JPG" alt="Set 3 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
+
+                 <!-- Set 2 Images 4-->
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set2/_MG_3400.jpg" alt="Set 3 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
+                        <div class="text-white">
+                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Portrait</h3>
+                            <p class="text-sm">Expression</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set2/_MG_3405.jpg" alt="Set 3 - Abstract" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
+                        <div class="text-white">
+                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Abstract</h3>
+                            <p class="text-sm">Shapes</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1">
+                    <img src="Images/set2/_MG_3418.jpg" alt="Set 1 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
+                        <div class="text-white">
+                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Portrait</h3>
+                            <p class="text-sm">Studio Mood</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1">
+                    <img src="Images/set2/_MG_3421.jpg" alt="Set 1 - Studio" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none">
+                        <div class="text-white">
+                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Studio</h3>
+                            <p class="text-sm">Clean Light</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                   <!-- Set 3 Images 4-->
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set3/3D6A3B42-4E95-4C25-BEE3-5732E3EBE700.jpg" alt="Set 3 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Portrait</h3>
@@ -407,8 +493,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3" data-aos="fade-up" data-aos-delay="300">
-                    <img src="Images/set3/_MG_4222.jpg" alt="Set 3 - Abstract" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set3">
+                    <img src="Images/set3/_MG_4222.jpg" alt="Set 3 - Abstract" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Abstract</h3>
@@ -416,9 +502,9 @@
                         </div>
                     </div>
                 </div>
-                <!-- Set 1 additional items to total 6 -->
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="fade-up">
-                    <img src="Images/set1/_MG_3293.jpg" alt="Set 1 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
+                
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1">
+                    <img src="Images/set3/IMG_1522.JPG" alt="Set 1 - Portrait" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Portrait</h3>
@@ -426,8 +512,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="fade-up" data-aos-delay="100">
-                    <img src="Images/set1/_MG_3300.jpg" alt="Set 1 - Studio" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
+                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1">
+                    <img src="Images/set3/IMG_1519.JPG" alt="Set 1 - Studio" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
                         <div class="text-white">
                             <h3 class="font-['Playfair_Display'] text-xl font-bold">Studio</h3>
@@ -435,61 +521,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="fade-up" data-aos-delay="200">
-                    <img src="Images/set1/_MG_3324.jpg" alt="Set 1 - Golden Hour" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Golden Hour</h3>
-                            <p class="text-sm">Warm Tones</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set1" data-aos="fade-up" data-aos-delay="300">
-                    <img src="Images/set1/_MG_3341.jpg" alt="Set 1 - Candid" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Candid</h3>
-                            <p class="text-sm">Natural Moments</p>
-                        </div>
-                    </div>
-                </div>
-                <!-- Set 2 additional items -->
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="fade-up">
-                    <img src="Images/set2/_MG_3424.jpg" alt="Set 2 - Motion" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Motion</h3>
-                            <p class="text-sm">Energy</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="Images/set2/_MG_3444.jpg" alt="Set 2 - Texture" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Texture</h3>
-                            <p class="text-sm">Details</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="fade-up" data-aos-delay="200">
-                    <img src="Images/set2/_MG_3532.jpg" alt="Set 2 - Journey" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Journey</h3>
-                            <p class="text-sm">Story</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="relative overflow-hidden rounded-lg group gallery-item" data-set="set2" data-aos="fade-up" data-aos-delay="300">
-                    <img src="Images/set2/_MG_3400.jpg" alt="Set 2 - Urban" class="w-full h-80 object-cover transform group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" fetchpriority="low">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent flex items-end p-6 opacity-0 group-hover:opacity-100 transition duration-300">
-                        <div class="text-white">
-                            <h3 class="font-['Playfair_Display'] text-xl font-bold">Urban</h3>
-                            <p class="text-sm">City Textures</p>
-                        </div>
-                    </div>
-                </div>
+
+             
+               
             </div>
         </div>
     </section>
@@ -552,61 +586,34 @@
         </div>
 </section>
 
-<!-- Gallery Filtering Script -->
-<script>
-  (function() {
-    const chips = document.querySelectorAll('.gallery-filter .filter-chip');
-    const items = document.querySelectorAll('.gallery-item');
-    const hideClass = 'gallery-hidden';
-    const fadeMs = 220;
+<!-- Lightbox Modal -->
+<div id="lightbox" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center z-[60]" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <div class="lightbox-content relative z-10 max-w-5xl w-[92%] md:w-[80%] bg-white rounded-xl shadow-2xl overflow-hidden">
+    <!-- Header -->
+    <div class="flex justify-between items-center px-4 py-3 border-b border-[#d4a373]/30 bg-[#fdf2e9]">
+      <h3 id="lightbox-title" class="font-['Playfair_Display'] text-lg md:text-xl font-bold text-[#5a3921]">Preview</h3>
+      <button id="lightbox-close" class="p-2 rounded-md hover:bg-[#fae5d3]" aria-label="Close preview">
+        <i data-feather="x" class="w-5 h-5 text-[#5a3921]"></i>
+      </button>
+    </div>
+    <!-- Image Container -->
+    <div class="bg-black flex items-center justify-center relative">
+      <img id="lightbox-image" src="" alt="Selected image preview" class="max-h-[80vh] w-auto object-contain" />
+      <div id="lightbox-caption" class="caption-overlay hidden"></div>
+    </div>
+    <!-- Navigation Buttons -->
+    <button id="lightbox-prev" class="nav-btn left-3" aria-label="Previous image">
+      <i data-feather="chevron-left" class="w-5 h-5"></i>
+    </button>
+    <button id="lightbox-next" class="nav-btn right-3" aria-label="Next image">
+      <i data-feather="chevron-right" class="w-5 h-5"></i>
+    </button>
+  </div>
+  <!-- Click-to-close area outside card -->
+  <button id="lightbox-backdrop" class="absolute inset-0 w-full h-full z-0" aria-label="Close preview" tabindex="-1"></button>
+</div>
 
-    function setActiveChip(target) {
-      chips.forEach(c => c.classList.remove('active'));
-      chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
-      target.classList.add('active');
-      target.setAttribute('aria-pressed', 'true');
-    }
-
-    function showItem(item) {
-      item.style.display = '';
-      requestAnimationFrame(() => {
-        item.classList.remove(hideClass);
-      });
-    }
-
-    function hideItem(item) {
-      item.classList.add(hideClass);
-      setTimeout(() => {
-        item.style.display = 'none';
-      }, fadeMs);
-    }
-
-    function filterBy(set) {
-      items.forEach(item => {
-        const match = set === 'all' || item.getAttribute('data-set') === set;
-        if (match) {
-          showItem(item);
-        } else {
-          hideItem(item);
-        }
-      });
-    }
-
-    chips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const set = chip.getAttribute('data-filter');
-        setActiveChip(chip);
-        filterBy(set);
-      });
-    });
-
-    // Initialize to active chip on load
-    const active = document.querySelector('.gallery-filter .filter-chip.active');
-    if (active) {
-      filterBy(active.getAttribute('data-filter'));
-    }
-  })();
-</script>
+<!-- Gallery script removed: gallery now scrolls continuously with all images visible -->
 
     <!-- Footer -->
     <footer class="bg-[#5a3921] text-[#fdf2e9] py-8 px-4 sm:px-6 md:px-0">
@@ -623,7 +630,7 @@
             </div>
             <div class="border-t border-[#d4a373]/20 pt-4 sm:pt-6 text-center">
                 <p class="text-xs sm:text-sm leading-relaxed max-w-xl mx-auto px-2">
-                    Designed with 💛 to showcase the Mafia Grandes photoshoot. © 2025. All rights reserved.
+                 © 2025. All rights reserved.
                 </p>
             </div>
         </div>
@@ -631,12 +638,15 @@
 
     <script>
         // Simple animation on scroll
-        document.addEventListener('DOMContentLoaded', function() {
-            feather.replace();
+        function initPageScripts() {
+            if (window.feather && typeof feather.replace === 'function') {
+                feather.replace();
+            }
             
             // Animate elements when they come into view
             const animateOnScroll = function() {
-                const elements = document.querySelectorAll('[data-aos]');
+                // Exclude gallery items from generic AOS handling
+                const elements = document.querySelectorAll('[data-aos]:not(.gallery-item)');
                 elements.forEach(element => {
                     const elementPosition = element.getBoundingClientRect().top;
                     const screenPosition = window.innerHeight / 1.3;
@@ -649,7 +659,7 @@
             };
             
             // Set initial state
-            document.querySelectorAll('[data-aos]').forEach(element => {
+            document.querySelectorAll('[data-aos]:not(.gallery-item)').forEach(element => {
                 element.style.opacity = '0';
                 element.style.transform = 'translateY(20px)';
                 element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
@@ -664,6 +674,87 @@
             // Run on load and scroll
             animateOnScroll();
             window.addEventListener('scroll', animateOnScroll);
+
+            // Lightbox: open on gallery image click
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-image');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const lightboxClose = document.getElementById('lightbox-close');
+            const lightboxBackdrop = document.getElementById('lightbox-backdrop');
+            const prevBtn = document.getElementById('lightbox-prev');
+            const nextBtn = document.getElementById('lightbox-next');
+            const galleryItems = Array.from(document.querySelectorAll('#gallery .gallery-item'));
+            let currentIndex = -1;
+
+            function renderLightbox(index) {
+                const item = galleryItems[index];
+                if (!item) return;
+                const img = item.querySelector('img');
+                if (!img) return;
+                lightboxImg.src = img.src;
+                lightboxImg.alt = img.alt || 'Selected image preview';
+                const caption = img.alt || '';
+                if (lightboxCaption) {
+                    lightboxCaption.textContent = caption;
+                    lightboxCaption.classList.toggle('hidden', !caption);
+                }
+                currentIndex = index;
+                if (window.feather && typeof feather.replace === 'function') {
+                    feather.replace();
+                }
+            }
+
+            function openLightbox(index) {
+                if (!lightbox || !lightboxImg) return;
+                renderLightbox(index);
+                lightbox.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                if (!lightbox) return;
+                lightbox.classList.add('hidden');
+                lightboxImg.src = '';
+                document.body.style.overflow = '';
+            }
+
+            // Delegate clicks: open lightbox when clicking anywhere within a gallery card
+            const gallerySection = document.getElementById('gallery');
+            if (gallerySection) {
+                gallerySection.addEventListener('click', (e) => {
+                    const item = e.target.closest('.gallery-item');
+                    if (!item) return;
+                    const index = galleryItems.indexOf(item);
+                    if (index >= 0) {
+                        e.preventDefault();
+                        openLightbox(index);
+                    }
+                });
+            }
+
+            // Close actions
+            if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+            if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
+            if (prevBtn) prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    renderLightbox(currentIndex - 1);
+                }
+            });
+            if (nextBtn) nextBtn.addEventListener('click', () => {
+                if (currentIndex < galleryItems.length - 1) {
+                    renderLightbox(currentIndex + 1);
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLightbox();
+                const isOpen = lightbox && !lightbox.classList.contains('hidden');
+                if (!isOpen) return;
+                if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                    renderLightbox(currentIndex - 1);
+                } else if (e.key === 'ArrowRight' && currentIndex < galleryItems.length - 1) {
+                    renderLightbox(currentIndex + 1);
+                }
+            });
             
             // Button hover animations
             // Exclude the mobile menu toggle from hover scale animations
@@ -687,7 +778,9 @@
                     const icon = menuButton.querySelector('i');
                     if (icon) {
                         icon.setAttribute('data-feather', isOpen ? 'menu' : 'x');
-                        feather.replace();
+                        if (window.feather && typeof feather.replace === 'function') {
+                            feather.replace();
+                        }
                     }
                 });
 
@@ -699,12 +792,20 @@
                         const icon = menuButton.querySelector('i');
                         if (icon) {
                             icon.setAttribute('data-feather', 'menu');
-                            feather.replace();
+                            if (window.feather && typeof feather.replace === 'function') {
+                                feather.replace();
+                            }
                         }
                     });
                 });
             }
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPageScripts, { once: true });
+        } else {
+            initPageScripts();
+        }
     </script>
 </body>
 </html>
